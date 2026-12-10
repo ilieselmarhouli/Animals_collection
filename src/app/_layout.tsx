@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { MD3LightTheme, PaperProvider } from "react-native-paper";
 
+import { FavoritesProvider } from "@/context/favorites-context";
 import { AuthProvider } from "@/context/auth-context";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -34,7 +35,9 @@ export default function RootLayout() {
   return (
     <PaperProvider theme={theme}>
       <AuthProvider>
-        <RootNavigator />
+        <FavoritesProvider key={"favorites"}>
+          <RootNavigator />
+        </FavoritesProvider>
       </AuthProvider>
     </PaperProvider>
   );

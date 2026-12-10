@@ -1,20 +1,20 @@
+import type { CharacterFilter } from "@/models/character";
 import { StyleSheet, TextInput, View } from "react-native";
-import type { AnimalsFilter } from "@/models/animals";
 
-type AnimalFiltersProps = {
-  filters: AnimalsFilter;
-  onFiltersChange: (filters: AnimalsFilter) => void;
+type CharacterFiltersProps = {
+  filters: CharacterFilter;
+  onFiltersChange: (filters: CharacterFilter) => void;
 };
 
-export function AnimalFilters({
+export function CharacterFilters({
   filters,
   onFiltersChange,
-}: AnimalFiltersProps) {
+}: CharacterFiltersProps) {
   return (
     <View style={styles.container}>
       <TextInput
-        accessibilityLabel="Rechercher un animal"
-        placeholder="Rechercher un animal"
+        accessibilityLabel="Rechercher un personnage"
+        placeholder="Rechercher un personnage"
         value={filters.name ?? ""}
         onChangeText={(name) =>
           onFiltersChange({ ...filters, name })

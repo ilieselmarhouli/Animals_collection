@@ -1,8 +1,9 @@
-import { AnimalCard } from "@/components/animal-card";
-import { AnimalFilters } from "@/components/animal-filters";
-import { AnimalsStatus } from "@/components/animals-status";
-import { useAnimalFilters } from "@/hooks/use-animal-filters";
-import { useAnimals } from "@/hooks/use-animals";
+import { useCustomCharacters } from "@/hooks/use-custom-characters";
+import { CharacterCard } from "@/components/character-card";
+import { CharacterFilters } from "@/components/character-filters";
+import { CharactersStatus } from "@/components/characters-status";
+import { useCharacterFilters } from "@/hooks/use-character-filters";
+import { useCharacters } from "@/hooks/use-characters";
 import {
   FlatList,
   StyleSheet,
@@ -12,22 +13,29 @@ import {
 } from "react-native";
 
 export default function Index() {
+  const { characters: customCharacters, error: customError } = useCustomCharacters();
   const { width } = useWindowDimensions();
-  const { state, reload } = useAnimals();
+  const { state, reload, page, totalPages, previousPage, nextPage } = useCharacters();
 
-  const { filters, setFilters, filteredAnimals } = useAnimalFilters(
-    state.status === "success" ? state.data : []
+  const { filters, setFilters, filteredCharacters } = useCharacterFilters(
+    [...customCharacters, ...(state.status === "success" ? state.data : [])]
   );
+
+  const visibleCharacters = filteredCharacters.filter((character) => {
+    const imageSrc = character.images?.[0]?.trim();
+    return imageSrc && imageSrc !== "false";
+  });
+
 
   const numColumns = width >= 1100 ? 3 : width >= 768 ? 2 : 1;
 
   if (state.status === "loading") {
-    return <AnimalsStatus status="loading" />;
+    return <CharactersStatus status="loading" />;
   }
 
   if (state.status === "error") {
     return (
-      <AnimalsStatus
+      <CharactersStatus
         status="error"
         message={state.message}
         onRetry={() => void reload()}
@@ -38,18 +46,25 @@ export default function Index() {
   return (
     <View style={styles.screen}>
       <View style={styles.catalog}>
-        <Text style={styles.title}>Les animaux disparus</Text>
+        <Text style={styles.title}>Les personnages de Naruto</Text>
 
-        <AnimalFilters
+        {customError && <Text>Les personnages partagés sont indisponibles.</Text>}
+        <CharacterFilters
           filters={filters}
           onFiltersChange={setFilters}
         />
 
+        <View style={styles.toolbar}>
+          <Button title="Précédent" onPress={previousPage} disabled={page <= 1} />
+          <Text style={styles.count}>Page {page} / {totalPages}</Text>
+          <Button title="Suivant" onPress={nextPage} disabled={page >= totalPages} />
+        </View>
+
         <FlatList
           key={numColumns}
-          data={filteredAnimals}
+          data={visibleCharacters}
           numColumns={numColumns}
-          keyExtractor={(item) => item.binomialName}
+          keyExtractor={(item) => String(item.id)}
           style={styles.list}
           contentContainerStyle={styles.listContent}
           renderItem={({ item }) => (
@@ -59,12 +74,12 @@ export default function Index() {
                 { width: `${100 / numColumns}%` },
               ]}
             >
-              <AnimalCard animal={item} />
+              <CharacterCard character={item} />
             </View>
           )}
           ListEmptyComponent={
             <Text style={styles.emptyMessage}>
-              Aucun animal ne correspond à votre recherche.
+              Aucun personnage ne correspond à votre recherche.
             </Text>
           }
         />
