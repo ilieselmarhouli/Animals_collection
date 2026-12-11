@@ -1,6 +1,7 @@
 import { FirebaseError } from "firebase/app";
 import {
   createUserWithEmailAndPassword,
+  deleteUser,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
@@ -27,6 +28,12 @@ export async function signIn(email: string, password: string) {
 export async function signOut() {
   await firebaseSignOut(auth);
 }
+export async function deleteAccount() {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Aucun utilisateur connecté.");
+  await deleteUser(user);
+}
+
 export function authErrorMessage(error: unknown): string {
   const code = error instanceof FirebaseError ? error.code : "";
   switch (code) {
@@ -38,6 +45,8 @@ export function authErrorMessage(error: unknown): string {
       return "Un compte existe déjà avec cette adresse.";
     case "auth/weak-password":
       return "Mot de passe trop court : 6 caractères au moins.";
+    case "auth/requires-recent-login":
+      return "Par sécurité, reconnectez-vous puis réessayez la suppression.";
     default:
       return "Une erreur est survenue. Réessayez.";
   }

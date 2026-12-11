@@ -29,7 +29,7 @@ export default function TabsLayout() {
           title: "Account",
           tabBarIcon: ({ focused, size }) => (
             <Ionicons
-              name="rocket-sharp"
+              name="person"
               size={size}
               color={focused ? ACTIVE : INACTIVE}
             />
