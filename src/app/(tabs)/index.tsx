@@ -4,7 +4,6 @@ import { AnimalsStatus } from "@/components/animals-status";
 import { useAnimalFilters } from "@/hooks/use-animal-filters";
 import { useAnimals } from "@/hooks/use-animals";
 import {
-  Button,
   FlatList,
   StyleSheet,
   Text,

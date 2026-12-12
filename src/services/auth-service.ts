@@ -1,40 +1,70 @@
-import { LoginUser, RegisterUser, UserProfile } from "@/models/auth";
-//Before firebase tutorial
-const test_user: UserProfile = {
-    uid: "u1",
-    email: "alice@example.com",
-    displayName: "Alice Martin",
-    createdAt: 1735689600000,
-};
+import { FirebaseError } from "firebase/app";
+import {
+  createUserWithEmailAndPassword,
+  deleteUser,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut as firebaseSignOut,
+  User,
+} from "firebase/auth";
+import { AppUser } from "@/models/user";
+import { auth } from "@/services/firebase";
+import {
+  deleteProfile,
+  getProfile,
+  saveProfile,
+} from "@/services/profile-service";
 
-const test_password = "alice123";
+function toAppUser(user: User): AppUser {
+  return { uid: user.uid, email: user.email ?? "" };
+}
+export function subscribeToAuth(onChange: (user: AppUser | null) => void) {
+  return onAuthStateChanged(auth, (user) =>
+    onChange(user ? toAppUser(user) : null),
+  );
+}
+export async function signUp(email: string, password: string, pseudo: string) {
+  const { user } = await createUserWithEmailAndPassword(auth, email, password);
+  await saveProfile({ uid: user.uid, email: user.email ?? email, pseudo });
+}
+export async function signIn(email: string, password: string) {
+  await signInWithEmailAndPassword(auth, email, password);
+}
+export async function signOut() {
+  await firebaseSignOut(auth);
+}
+export async function deleteAccount() {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Aucun utilisateur connecté.");
 
-export async function signIn(credentials: LoginUser): Promise<UserProfile> {
-    const email = credentials.email.trim().toLowerCase();
-
-    if (email !== test_user.email || credentials.password !== test_password) {
-        throw new Error("Email ou mot de passe incorrect.");
-    }
-
-    return test_user;
+  const backup = await getProfile(user.uid);
+  await deleteProfile(user.uid);
+  try {
+    await deleteUser(user);
+  } catch (error) {
+    if (backup) await saveProfile(backup);
+    throw error;
+  }
 }
 
-export async function signUp(input: RegisterUser): Promise<UserProfile> {
-    return {
-        uid: `u${Date.now()}`,
-        email: input.email.trim().toLowerCase(),
-        displayName: input.displayName.trim(),
-        createdAt: Date.now(),
-    };
-}
-
-export async function signOut(): Promise<void> {}
-
-export async function sendPasswordReset(email: string): Promise<void> {}
-
-export async function updateDisplayName(
-    uid: string,
-    displayName: string,
-): Promise<UserProfile> {
-    return { ...test_user, uid, displayName: displayName.trim() };
+export function authErrorMessage(error: unknown): string {
+  const code = error instanceof FirebaseError ? error.code : "";
+  switch (code) {
+    case "auth/invalid-email":
+      return "Adresse e-mail invalide.";
+    case "auth/invalid-credential":
+      return "E-mail ou mot de passe incorrect.";
+    case "auth/email-already-in-use":
+      return "Un compte existe déjà avec cette adresse.";
+    case "auth/weak-password":
+      return "Mot de passe trop court : 6 caractères au moins.";
+    case "auth/requires-recent-login":
+      return "Par sécurité, reconnectez-vous puis réessayez la suppression.";
+    case "permission-denied":
+      return "Accès refusé par Firestore. Vérifiez les règles de sécurité.";
+    case "unavailable":
+      return "Pas de connexion au serveur. Réessayez plus tard.";
+    default:
+      return "Une erreur est survenue. Réessayez.";
+  }
 }
