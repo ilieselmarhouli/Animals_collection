@@ -24,6 +24,46 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="favorites"
+        options={{
+          title: "Favoris",
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name="heart-outline"
+              size={size}
+              color={focused ? ACTIVE : INACTIVE}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="create-character"
+        options={{
+          title: "Créer",
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name="add-circle-outline"
+              size={size}
+              color={focused ? ACTIVE : INACTIVE}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="my-characters"
+        options={{
+          title: "Mes personnages",
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name="create-outline"
+              size={size}
+              color={focused ? ACTIVE : INACTIVE}
+            />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
         name="account"
         options={{
           title: "Account",
@@ -36,17 +76,7 @@ export default function TabsLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="favorites"
-        options={{
-          title: "Favoris",
-          tabBarIcon: ({ focused, size }) => (
-            <Ionicons name="heart-outline" size={size} color={focused ? ACTIVE : INACTIVE} />
-          ),
-        }}
-      />
-      <Tabs.Screen name="create-character" options={{ title: "Créer", tabBarIcon: ({ focused, size }) => <Ionicons name="add-circle-outline" size={size} color={focused ? ACTIVE : INACTIVE} /> }} />
-      <Tabs.Screen name="my-characters" options={{ title: "Mes personnages", tabBarIcon: ({ focused, size }) => <Ionicons name="create-outline" size={size} color={focused ? ACTIVE : INACTIVE} /> }} />
     </Tabs>
   );
+
 }

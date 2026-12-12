@@ -5,6 +5,7 @@ import { CharactersStatus } from "@/components/characters-status";
 import { useCharacterFilters } from "@/hooks/use-character-filters";
 import { useCharacters } from "@/hooks/use-characters";
 import {
+  Button,
   FlatList,
   StyleSheet,
   Text,
@@ -13,19 +14,21 @@ import {
 } from "react-native";
 
 export default function Index() {
-  const { characters: customCharacters, error: customError } = useCustomCharacters();
+  const { characters: customCharacters, error: customError } =
+    useCustomCharacters();
   const { width } = useWindowDimensions();
-  const { state, reload, page, totalPages, previousPage, nextPage } = useCharacters();
+  const { state, reload, page, totalPages, previousPage, nextPage } =
+    useCharacters();
 
-  const { filters, setFilters, filteredCharacters } = useCharacterFilters(
-    [...customCharacters, ...(state.status === "success" ? state.data : [])]
-  );
+  const { filters, setFilters, filteredCharacters } = useCharacterFilters([
+    ...customCharacters,
+    ...(state.status === "success" ? state.data : []),
+  ]);
 
   const visibleCharacters = filteredCharacters.filter((character) => {
     const imageSrc = character.images?.[0]?.trim();
     return imageSrc && imageSrc !== "false";
   });
-
 
   const numColumns = width >= 1100 ? 3 : width >= 768 ? 2 : 1;
 
@@ -48,16 +51,25 @@ export default function Index() {
       <View style={styles.catalog}>
         <Text style={styles.title}>Les personnages de Naruto</Text>
 
-        {customError && <Text>Les personnages partagés sont indisponibles.</Text>}
-        <CharacterFilters
-          filters={filters}
-          onFiltersChange={setFilters}
-        />
+        {customError && (
+          <Text>Les personnages partagés sont indisponibles.</Text>
+        )}
+        <CharacterFilters filters={filters} onFiltersChange={setFilters} />
 
         <View style={styles.toolbar}>
-          <Button title="Précédent" onPress={previousPage} disabled={page <= 1} />
-          <Text style={styles.count}>Page {page} / {totalPages}</Text>
-          <Button title="Suivant" onPress={nextPage} disabled={page >= totalPages} />
+          <Button
+            title="Précédent"
+            onPress={previousPage}
+            disabled={page <= 1}
+          />
+          <Text style={styles.count}>
+            Page {page} / {totalPages}
+          </Text>
+          <Button
+            title="Suivant"
+            onPress={nextPage}
+            disabled={page >= totalPages}
+          />
         </View>
 
         <FlatList
@@ -69,10 +81,7 @@ export default function Index() {
           contentContainerStyle={styles.listContent}
           renderItem={({ item }) => (
             <View
-              style={[
-                styles.cardContainer,
-                { width: `${100 / numColumns}%` },
-              ]}
+              style={[styles.cardContainer, { width: `${100 / numColumns}%` }]}
             >
               <CharacterCard character={item} />
             </View>

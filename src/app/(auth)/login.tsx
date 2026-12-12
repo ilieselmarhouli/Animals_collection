@@ -14,12 +14,7 @@ export default function LoginScreen() {
     <AuthLayout
       title="Connexion"
       footer={
-        <Button
-          mode="text"
-          onPress={() =>
-            router.canGoBack() ? router.back() : router.replace("/register")
-          }
-        >
+        <Button mode="text" onPress={() => router.push("/register")}>
           Pas encore de compte ? Créer un compte
         </Button>
       }
