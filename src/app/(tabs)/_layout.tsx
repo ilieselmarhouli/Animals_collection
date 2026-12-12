@@ -13,7 +13,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Animals",
+          title: "Personnages",
           tabBarIcon: ({ focused, size }) => (
             <Ionicons
               name="book"
@@ -23,6 +23,46 @@ export default function TabsLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="favorites"
+        options={{
+          title: "Favoris",
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name="heart-outline"
+              size={size}
+              color={focused ? ACTIVE : INACTIVE}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="create-character"
+        options={{
+          title: "Créer",
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name="add-circle-outline"
+              size={size}
+              color={focused ? ACTIVE : INACTIVE}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="my-characters"
+        options={{
+          title: "Mes personnages",
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name="create-outline"
+              size={size}
+              color={focused ? ACTIVE : INACTIVE}
+            />
+          ),
+        }}
+      />
+
       <Tabs.Screen
         name="account"
         options={{
@@ -38,4 +78,5 @@ export default function TabsLayout() {
       />
     </Tabs>
   );
+
 }

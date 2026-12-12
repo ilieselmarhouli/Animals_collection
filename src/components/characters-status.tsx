@@ -6,7 +6,7 @@ import {
   View,
 } from "react-native";
 
-type AnimalsStatusProps =
+type CharactersStatusProps =
   | { status: "loading" }
   | {
       status: "error";
@@ -14,13 +14,13 @@ type AnimalsStatusProps =
       onRetry: () => void;
     };
 
-export function AnimalsStatus(props: AnimalsStatusProps) {
+export function CharactersStatus(props: CharactersStatusProps) {
   return (
     <View style={styles.container}>
       {props.status === "loading" ? (
         <>
           <ActivityIndicator size="large" />
-          <Text>Chargement des animaux...</Text>
+          <Text>Chargement des personnages...</Text>
         </>
       ) : (
         <>

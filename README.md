@@ -57,44 +57,51 @@ Join our community of developers creating universal apps.
 
 ## Public API
 
-The application uses Extinct API to retrieve information about extinct animals. It does not require a secret API key.
+The application uses [Dattebayo](https://api-dattebayo.vercel.app/docs#characters) to retrieve Naruto characters.
 
-Endpoint:
-https://extinct-api.herokuapp.com/api/v1/animal/804
+Endpoint used by `src/services/characters-service.ts`:
+
+```text
+https://dattebayo-api.onrender.com/characters
+```
+
+The service sends no search or limit parameters. It returns the characters included in the API response; it does not fetch additional pages automatically.
 
 ## Response Type
 
-The API returns JSON. The `data` property contains an array of animals.
+The API returns a JSON object whose `characters` property contains an array of characters.
 
-The TypeScript type includes only the fields used by the application:
+The application uses a single character model, defined in `src/models/character.ts`:
 
 ```ts
-type AnimalsResponse = {
-  binomialName: string;
-  commonName: string;
-  location: string;
-  wikiLink: string;
-  lastRecord: string;
-  imageSrc: string;
-  shortDesc: string;
-};
-
-type ApiResponse = {
-  data: AnimalsResponse[];
+export type Character = {
+  id: number;
+  name: string;
+  images: string[];
 };
 ```
 
-The `status` and `results` properties are omitted because the application does not use them.
+The response is typed directly in the service:
+
+```ts
+const body: { characters: Character[] } = await response.json();
+return body.characters;
+```
+
+Other API fields are not included in the model because the application does not use them. There is no separate `CharacterResponse` model or data transformation. These TypeScript types do not validate the JSON at runtime.
 
 ## Data Fetching
 
-The `fetchAnimals()` function in `src/services/animals-service.ts`
-returns a promise containing an array of animals: `Promise<Animals[]>`.
+The `fetchCharacters()` function in `src/services/characters-service.ts` returns `Promise<Character[]>`.
 
-It checks the HTTP response status and throws an error if the request fails.
+It checks the HTTP response status and throws an error when the response is unsuccessful. The `useCharacters()` hook in `src/hooks/use-characters.ts` manages loading, error and success states, and exposes `reload()` to retry the request.
 
-## Error Handling Test
+## Filtering and Display
 
-An incorrect endpoint was temporarily used to trigger an HTTP 404 error.
+`CharacterFilter` and `matchesFilters()` are defined in `src/models/character.ts`. The `useCharacterFilters()` hook filters the loaded characters locally by name, ignoring case and surrounding whitespace in the search term.
 
-The message “Impossible de récupérer les animaux.” is displayed on the home screen when the request fails.
+`CharacterCard` displays the character name and first image (`images[0]`). A placeholder is displayed when the image is missing or fails to load.
+
+## Error Handling
+
+When fetching fails, the home screen displays an error message and a retry button through `CharactersStatus`. The retry button calls `reload()`.
