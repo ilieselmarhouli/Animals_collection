@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { isValidEmail, isValidPassword } from "@/models/auth";
 import { FormState } from "@/models/form";
+import { validatePseudo } from "@/models/user";
 import { authErrorMessage, signUp } from "@/services/auth-service";
 
 export function useRegisterForm() {
@@ -13,8 +14,9 @@ export function useRegisterForm() {
   const submit = async () => {
     if (formState.status === "submitting") return;
 
-    if (displayName.trim() === "") {
-      setFormState({ status: "error", message: "Le nom est obligatoire." });
+    const pseudoError = validatePseudo(displayName);
+    if (pseudoError) {
+      setFormState({ status: "error", message: pseudoError });
       return;
     }
     if (!isValidEmail(email)) {
@@ -32,7 +34,7 @@ export function useRegisterForm() {
     setFormState({ status: "submitting" });
 
     try {
-      await signUp(email, password);
+      await signUp(email, password, displayName);
       setFormState({ status: "idle" });
     } catch (error) {
       setFormState({ status: "error", message: authErrorMessage(error) });

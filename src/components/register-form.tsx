@@ -32,11 +32,12 @@ export function RegisterForm({
     <View style={styles.form}>
       <TextInput
         mode="outlined"
-        label="Nom affiché"
+        label="Pseudo"
         value={displayName}
         onChangeText={onChangeDisplayName}
         disabled={submitting}
-        autoComplete={"name"}
+        autoComplete="username"
+        autoCapitalize="none"
       />
 
       <TextInput
@@ -70,18 +71,14 @@ export function RegisterForm({
             />
           }
         />
-        <HelperText type="info">7 caractères minimum</HelperText>
+        <HelperText type="info">6 caractères minimum</HelperText>
       </View>
 
       <HelperText type="error" visible={formState.status === "error"}>
         {formState.status === "error" ? formState.message : ""}
       </HelperText>
 
-      <Button
-        mode="contained"
-        onPress={onSubmit}
-        loading={submitting}
-      >
+      <Button mode="contained" onPress={onSubmit} loading={submitting}>
         Créer mon compte
       </Button>
     </View>

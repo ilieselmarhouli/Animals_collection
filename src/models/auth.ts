@@ -9,14 +9,6 @@ export type RegisterUser = {
   password: string;
 };
 
-export type UserProfile = {
-  uid: string;
-  email: string;
-  displayName: string;
-  createdAt: number;
-  photoUrl?: string;
-};
-
 const MIN_PASSWORD_LENGTH = 6;
 
 export function isValidEmail(email: string): boolean {
