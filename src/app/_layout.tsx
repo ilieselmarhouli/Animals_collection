@@ -10,6 +10,9 @@ import { useAuth } from "@/hooks/use-auth";
 // Garde le splash affiché tant que Firebase n'a pas restauré la session
 SplashScreen.preventAutoHideAsync();
 
+// Garde les onglets sous un détail ouvert par son URL : la flèche de retour reste
+export const unstable_settings = { anchor: "(tabs)" };
+
 const theme = {
   ...MD3LightTheme,
   colors: { ...MD3LightTheme.colors, primary: "#000000" },
@@ -34,6 +37,14 @@ function RootNavigator() {
 
       <Stack.Protected guard={isAuthenticated}>
         <Stack.Screen name="(tabs)" options={{ title: "compte" }} />
+        <Stack.Screen
+          name="characters/[id]"
+          options={{
+            headerShown: true,
+            title: "Personnage",
+            headerBackTitle: "Retour",
+          }}
+        />
       </Stack.Protected>
     </Stack>
   );
