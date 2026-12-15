@@ -8,27 +8,33 @@ export type FavoritesState =
   | { status: "error"; message: string }
   | { status: "success"; favorites: Favorite[] };
 
-export function useRealtimeFavorites(uid: string | null) {
-  const [ownerUid, setOwnerUid] = useState<string | null>(null);
-  const [state, setState] = useState<FavoritesState>({
-    status: "loading",
-  });
+export function useRealtimeFavorites(uid: string | null): FavoritesState {
+  const [result, setResult] = useState<{
+    uid: string;
+    state: FavoritesState;
+  } | null>(null);
 
   useEffect(() => {
-    setOwnerUid(uid);
-    setState({ status: "loading" });
     if (!uid) return;
+    let active = true;
     const unsubscribe = subscribeToFavorites(
       uid,
-      (favorites) => setState({ status: "success", favorites }),
-      () =>
-        setState({
-          status: "error",
-          message: "Favoris indisponibles",
-        }),
+      (favorites) => {
+        if (active) setResult({ uid, state: { status: "success", favorites } });
+      },
+      () => {
+        if (active)
+          setResult({
+            uid,
+            state: { status: "error", message: "Favoris indisponibles" },
+          });
+      },
     );
-    return unsubscribe;
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, [uid]);
 
-  return ownerUid === uid ? state : { status: "loading" } as FavoritesState;
+  return uid && result?.uid === uid ? result.state : { status: "loading" };
 }

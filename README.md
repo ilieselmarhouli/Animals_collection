@@ -65,7 +65,7 @@ Endpoint used by `src/services/characters-service.ts`:
 https://dattebayo-api.onrender.com/characters
 ```
 
-The service sends no search or limit parameters. It returns the characters included in the API response; it does not fetch additional pages automatically.
+The service first requests the total number of characters, then uses that total as the API limit to retrieve the complete catalogue. The display limit of 20 is applied locally after filtering.
 
 ## Response Type
 
@@ -98,10 +98,28 @@ It checks the HTTP response status and throws an error when the response is unsu
 
 ## Filtering and Display
 
-`CharacterFilter` and `matchesFilters()` are defined in `src/models/character.ts`. The `useCharacterFilters()` hook filters the loaded characters locally by name, ignoring case and surrounding whitespace in the search term.
+`CharacterFilter` and `matchesFilters()` are defined in `src/models/character.ts`. The `useCharacterFilters()` hook combines the name, sex and clan filters across the complete API catalogue and the current user's custom characters. It then displays 20 matching characters per page, recalculates the number of pages, and returns to page 1 whenever a filter changes. The clan selector uses the complete catalogue.
+
+Image availability is checked before displaying each page. Missing images and URLs returning HTTP 404 or 410 are excluded; the page is filled with the following matching characters. Known image results are reused while browsing and filtering, and refreshed when the catalogue reloads.
 
 `CharacterCard` displays the character name and first image (`images[0]`). A placeholder is displayed when the image is missing or fails to load.
 
 ## Error Handling
 
 When fetching fails, the home screen displays an error message and a retry button through `CharactersStatus`. The retry button calls `reload()`.
+
+## Catalogue: refresh on focus
+
+`useCharacters()` uses Expo Router's `useFocusEffect` with a callback memoized using `useCallback`. The complete catalogue reloads whenever the user returns to the screen. The search and filters are preserved; pagination is handled locally and does not reload the API when switching pages.
+
+Cleanup invalidates the current request when the screen loses focus: an older response cannot replace the data from a newer request. There is no second fetch on mount through `useEffect`.
+
+## Personal characters and Firebase rules
+
+Created characters are stored in `characters/{id}`, with `createdBy` set to the creator's UID. The Firestore query uses `where("createdBy", "==", uid)`; only characters belonging to the signed-in account appear in the catalogue and on the My Characters page. They are sorted by date in the service after retrieval.
+
+## Favorite notes
+
+The Favorites page provides a personal note of up to 500 characters for each character. Notes can be added, edited or cleared, then saved. The current text is preserved if saving fails; cancelling restores the saved note.
+
+Notes are stored in `users/{uid}/favorites/{characterId}` and synchronized through `onSnapshot`. A deleted or inaccessible character is displayed as "Character unavailable" so its favorite can be removed without blocking the entire list.
