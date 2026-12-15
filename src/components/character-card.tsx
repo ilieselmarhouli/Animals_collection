@@ -1,6 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useFavorites } from "@/hooks/use-favorites";
 import type { Character } from "@/models/character";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, Image, StyleSheet, Text, View } from "react-native";
 
@@ -9,6 +10,7 @@ type CharacterCardProps = {
 };
 
 export function CharacterCard({ character }: CharacterCardProps) {
+  const router = useRouter();
   const { isFavorite, toggleFavorite } = useFavorites();
   const [savingFavorite, setSavingFavorite] = useState(false);
   const characterId = String(character.id);
@@ -35,21 +37,33 @@ export function CharacterCard({ character }: CharacterCardProps) {
 
   return (
     <View style={styles.card}>
-      {hasImage ? (
-        <Image
-          source={{ uri: imageSrc }}
-          style={styles.image}
-          accessibilityLabel={character.name}
-          onError={() => setFailedImageUrl(imageSrc)}
-        />
-      ) : (
-        <View style={styles.placeholder}>
-          <Text>Image indisponible</Text>
-        </View>
-      )}
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={`Voir le détail de ${character.name}`}
+        onPress={() =>
+          router.push({
+            pathname: "/characters/[id]",
+            params: { id: characterId },
+          })
+        }
+        style={({ pressed }) => pressed && styles.pressed}
+      >
+        {hasImage ? (
+          <Image
+            source={{ uri: imageSrc }}
+            style={styles.image}
+            accessibilityLabel={character.name}
+            onError={() => setFailedImageUrl(imageSrc)}
+          />
+        ) : (
+          <View style={styles.placeholder}>
+            <Text>Image indisponible</Text>
+          </View>
+        )}
+        <Text style={styles.name}>{character.name}</Text>
+      </Pressable>
 
       <View style={styles.content}>
-        <Text style={styles.name}>{character.name}</Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${favorite ? "Retirer" : "Ajouter"} ${character.name} ${favorite ? "des" : "aux"} favoris`}
@@ -87,10 +101,15 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
   },
   content: {
-    padding: 16,
-    gap: 8,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+  },
+  pressed: {
+    opacity: 0.6,
   },
   name: {
+    padding: 16,
+    paddingBottom: 8,
     fontSize: 18,
     fontWeight: "bold",
   },

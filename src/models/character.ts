@@ -5,6 +5,17 @@ export type Character = {
   images: string[];
 };
 
+export type CharacterDetail = Character & {
+  sex?: string;
+  birthdate?: string;
+  clan?: string;
+  affiliation?: string;
+  occupation?: string;
+  firstEpisode?: string;
+  natures?: string;
+  jutsu?: string;
+};
+
 export type CharacterFilter = {
   name?: string;
 };
