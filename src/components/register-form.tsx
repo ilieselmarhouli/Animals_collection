@@ -46,7 +46,9 @@ export function RegisterForm({
         value={email}
         onChangeText={onChangeEmail}
         keyboardType="email-address"
+        autoCapitalize="none"
         autoComplete="email"
+        disabled={submitting}
       />
 
       <View>
