@@ -66,7 +66,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="account"
         options={{
-          title: "Account",
+          title: "Compte",
           tabBarIcon: ({ focused, size }) => (
             <Ionicons
               name="person"
