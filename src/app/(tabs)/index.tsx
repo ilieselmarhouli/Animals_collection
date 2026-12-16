@@ -3,6 +3,7 @@ import { useCustomCharacters } from "@/hooks/use-custom-characters";
 import { CharacterCard } from "@/components/character-card";
 import { CharacterFilters } from "@/components/character-filters";
 import { CharactersStatus } from "@/components/characters-status";
+import { FavoritesCount } from "@/components/favorites-count";
 import { useCharacters } from "@/hooks/use-characters";
 import { FlatList, StyleSheet, View, useWindowDimensions } from "react-native";
 
@@ -44,7 +45,10 @@ export default function Index() {
   return (
     <View style={styles.screen}>
       <View style={styles.catalog}>
-        <Text style={styles.title}>Les personnages de Naruto</Text>
+        <View style={styles.header}>
+          <Text style={styles.title}>Les personnages de Naruto</Text>
+          <FavoritesCount />
+        </View>
 
         {customError && (
           <Text>Vos personnages personnels sont indisponibles.</Text>
@@ -121,12 +125,20 @@ const styles = StyleSheet.create({
     maxWidth: 1200,
     alignSelf: "center",
   },
+  header: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingTop: 24,
+  },
   title: {
     fontSize: 26,
     fontWeight: "bold",
     color: "#111",
-    paddingHorizontal: 16,
-    paddingTop: 24,
+    flexShrink: 1,
   },
   toolbar: {
     flexDirection: "row",
