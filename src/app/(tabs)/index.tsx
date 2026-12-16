@@ -1,34 +1,29 @@
+import { ActivityIndicator, Button, Text } from "react-native-paper";
 import { useCustomCharacters } from "@/hooks/use-custom-characters";
 import { CharacterCard } from "@/components/character-card";
 import { CharacterFilters } from "@/components/character-filters";
 import { CharactersStatus } from "@/components/characters-status";
-import { useCharacterFilters } from "@/hooks/use-character-filters";
 import { useCharacters } from "@/hooks/use-characters";
-import {
-  Button,
-  FlatList,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { FlatList, StyleSheet, View, useWindowDimensions } from "react-native";
 
 export default function Index() {
   const { characters: customCharacters, error: customError } =
     useCustomCharacters();
   const { width } = useWindowDimensions();
-  const { state, reload, page, totalPages, previousPage, nextPage } =
-    useCharacters();
-
-  const { filters, setFilters, filteredCharacters } = useCharacterFilters([
-    ...customCharacters,
-    ...(state.status === "success" ? state.data : []),
-  ]);
-
-  const visibleCharacters = filteredCharacters.filter((character) => {
-    const imageSrc = character.images?.[0]?.trim();
-    return imageSrc && imageSrc !== "false";
-  });
+  const {
+    state,
+    reload,
+    filters,
+    setFilters,
+    clans,
+    page,
+    totalPages,
+    totalResults,
+    previousPage,
+    nextPage,
+    visibleCharacters,
+    checkingImages,
+  } = useCharacters(customCharacters);
 
   const numColumns = width >= 1100 ? 3 : width >= 768 ? 2 : 1;
 
@@ -52,28 +47,39 @@ export default function Index() {
         <Text style={styles.title}>Les personnages de Naruto</Text>
 
         {customError && (
-          <Text>Les personnages partagés sont indisponibles.</Text>
+          <Text>Vos personnages personnels sont indisponibles.</Text>
         )}
-        <CharacterFilters filters={filters} onFiltersChange={setFilters} />
+        <CharacterFilters
+          filters={filters}
+          onFiltersChange={setFilters}
+          clans={clans}
+        />
 
         <View style={styles.toolbar}>
           <Button
-            title="Précédent"
+            mode="outlined"
+            compact
             onPress={previousPage}
-            disabled={page <= 1}
-          />
+            disabled={page <= 1 || checkingImages}
+          >
+            Précédent
+          </Button>
           <Text style={styles.count}>
-            Page {page} / {totalPages}
+            Page {page} / {totalPages} · {totalResults} résultat
+            {totalResults !== 1 ? "s" : ""}
           </Text>
           <Button
-            title="Suivant"
+            mode="outlined"
+            compact
             onPress={nextPage}
-            disabled={page >= totalPages}
-          />
+            disabled={page >= totalPages || checkingImages}
+          >
+            Suivant
+          </Button>
         </View>
 
         <FlatList
-          key={numColumns}
+          key={JSON.stringify([numColumns, page, filters])}
           data={visibleCharacters}
           numColumns={numColumns}
           keyExtractor={(item) => String(item.id)}
@@ -87,9 +93,16 @@ export default function Index() {
             </View>
           )}
           ListEmptyComponent={
-            <Text style={styles.emptyMessage}>
-              Aucun personnage ne correspond à votre recherche.
-            </Text>
+            checkingImages ? (
+              <ActivityIndicator
+                style={styles.emptyMessage}
+                accessibilityLabel="Chargement des personnages"
+              />
+            ) : (
+              <Text style={styles.emptyMessage}>
+                Aucun personnage ne correspond à votre recherche.
+              </Text>
+            )
           }
         />
       </View>

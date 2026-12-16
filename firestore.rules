@@ -3,9 +3,20 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /characters/{characterId} {
-      allow read: if request.auth != null;
+      allow read, delete: if request.auth != null
+        && resource.data.createdBy == request.auth.uid;
+
+      function validOptionalText(field, maxLength) {
+        let value = request.resource.data.get(field, '');
+        return value is string && value.size() <= maxLength;
+      }
+
       function validCharacter() {
-        return request.resource.data.keys().hasOnly(['name', 'images', 'createdBy', 'createdAt'])
+        return request.resource.data.keys().hasOnly([
+            'name', 'images', 'createdBy', 'createdAt',
+            'sex', 'birthdate', 'clan', 'affiliation', 'occupation',
+            'firstEpisode', 'natures', 'jutsu'
+          ])
           && request.resource.data.name is string
           && request.resource.data.name.size() > 0
           && request.resource.data.name.size() <= 100
@@ -14,15 +25,27 @@ service cloud.firestore {
           && request.resource.data.images[0] is string
           && request.resource.data.images[0].matches('https://[^ ]+')
           && request.resource.data.images[0].size() <= 2000
-          && request.resource.data.createdAt is int;
+          && request.resource.data.createdAt is int
+          && request.resource.data.get('sex', '') in ['', 'Male', 'Female']
+          && validOptionalText('birthdate', 100)
+          && validOptionalText('clan', 200)
+          && validOptionalText('affiliation', 500)
+          && validOptionalText('occupation', 500)
+          && validOptionalText('firstEpisode', 200)
+          && validOptionalText('natures', 500)
+          && validOptionalText('jutsu', 5000);
       }
+
       allow create: if request.auth != null
-        && request.resource.data.createdBy == request.auth.uid && validCharacter();
-      allow update: if request.auth != null && resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdBy == request.auth.uid
+        && validCharacter();
+      allow update: if request.auth != null
+        && resource.data.createdBy == request.auth.uid
         && request.resource.data.createdBy == resource.data.createdBy
-        && request.resource.data.createdAt == resource.data.createdAt && validCharacter();
-      allow delete: if request.auth != null && resource.data.createdBy == request.auth.uid;
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validCharacter();
     }
+
     match /users/{userId}/favorites/{characterId} {
       allow read, delete: if request.auth != null
         && request.auth.uid == userId;
@@ -33,6 +56,7 @@ service cloud.firestore {
         && request.resource.data.note.size() <= 500
         && request.resource.data.createdAt is int;
     }
+
     match /users/{userId} {
       allow read, delete: if request.auth != null
         && request.auth.uid == userId;

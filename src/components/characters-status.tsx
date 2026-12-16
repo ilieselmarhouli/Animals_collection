@@ -1,10 +1,10 @@
 import {
   ActivityIndicator,
   Button,
-  StyleSheet,
+  HelperText,
   Text,
-  View,
-} from "react-native";
+} from "react-native-paper";
+import { StyleSheet, View } from "react-native";
 
 type CharactersStatusProps =
   | { status: "loading" }
@@ -24,8 +24,12 @@ export function CharactersStatus(props: CharactersStatusProps) {
         </>
       ) : (
         <>
-          <Text>{props.message}</Text>
-          <Button title="Réessayer" onPress={props.onRetry} />
+          <HelperText type="error" accessibilityRole="alert">
+            {props.message}
+          </HelperText>
+          <Button mode="contained" onPress={props.onRetry}>
+            Réessayer
+          </Button>
         </>
       )}
     </View>

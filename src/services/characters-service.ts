@@ -1,13 +1,9 @@
-import {
-  fetchCustomCharacter,
-  findCustomCharacter,
-} from "@/services/custom-characters-service";
+import { findCustomCharacter } from "@/services/custom-characters-service";
 import type { Character, CharacterDetail } from "@/models/character";
 
 const SITE_URL = "https://dattebayo-api.onrender.com/characters";
 
-async function hasAvailableImage(character: Character): Promise<boolean> {
-  const imageUrl = character.images?.[0]?.trim();
+export async function hasAvailableImage(imageUrl: string): Promise<boolean> {
   if (!imageUrl || imageUrl === "false") return false;
 
   const controller = new AbortController();
@@ -26,34 +22,37 @@ async function hasAvailableImage(character: Character): Promise<boolean> {
   }
 }
 
-export async function fetchCharacters(page = 1): Promise<{
-  characters: Character[];
-  total: number;
-  pageSize: number;
-}> {
-  const response = await fetch(`${SITE_URL}?page=${page}&limit=20`);
+async function fetchCharactersResponse(limit: number) {
+  const response = await fetch(`${SITE_URL}?limit=${limit}`);
   if (!response.ok) {
     throw new Error(`Erreur HTTP ${response.status}`);
   }
   const body: {
-    characters: Character[];
+    characters: CharacterResponse[];
     total: number;
     pageSize: number;
   } = await response.json();
 
-  const availableImages = await Promise.all(
-    body.characters.map(hasAvailableImage),
-  );
-
-  return {
-    ...body,
-    characters: body.characters.filter((_, index) => availableImages[index]),
-  };
+  return body;
 }
 
-export async function fetchCharacter(id: string): Promise<Character> {
-  if (id.startsWith("custom-")) return fetchCustomCharacter(id);
+export async function fetchCharacters(): Promise<Character[]> {
+  let body = await fetchCharactersResponse(1);
+  if (body.characters.length < body.total) {
+    body = await fetchCharactersResponse(body.total);
+  }
+  if (body.characters.length < body.total) {
+    throw new Error("Le catalogue reçu est incomplet.");
+  }
+  return body.characters.map(toCharacterDetail);
+}
+
+export async function fetchCharacter(
+  id: string,
+): Promise<Character | undefined> {
+  if (id.startsWith("custom-")) return findCustomCharacter(id);
   const response = await fetch(`${SITE_URL}/${encodeURIComponent(id)}`);
+  if (response.status === 404) return undefined;
   if (!response.ok) throw new Error(`Erreur HTTP ${response.status}`);
   const character: Character = await response.json();
   return character;

@@ -17,18 +17,14 @@ export type FavoritesContextValue = {
   updateNote: (id: string, note: string) => Promise<void>;
 };
 
-export const FavoritesContext =
-  createContext<FavoritesContextValue | null>(null);
+export const FavoritesContext = createContext<FavoritesContextValue | null>(
+  null,
+);
 
-export function FavoritesProvider({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export function FavoritesProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const state = useRealtimeFavorites(user ? user.uid : null);
-  const favorites =
-    user && state.status === "success" ? state.favorites : [];
+  const favorites = user && state.status === "success" ? state.favorites : [];
 
   const isFavorite = (id: string) =>
     favorites.some((f) => f.characterId === id);
@@ -36,12 +32,15 @@ export function FavoritesProvider({
     favorites.find((f) => f.characterId === id)?.note ?? "";
 
   const toggleFavorite = async (id: string) => {
-    if (!user) return;
+    if (!user || state.status !== "success")
+      throw new Error("Favoris indisponibles.");
     if (isFavorite(id)) await removeFavorite(user.uid, id);
     else await addFavorite(user.uid, id);
   };
   const updateNote = async (id: string, note: string) => {
-    if (user) await updateFavoriteNote(user.uid, id, note);
+    if (!user || state.status !== "success" || !isFavorite(id))
+      throw new Error("Favori indisponible.");
+    await updateFavoriteNote(user.uid, id, note);
   };
 
   return (

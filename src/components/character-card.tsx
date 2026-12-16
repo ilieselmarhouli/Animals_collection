@@ -1,9 +1,10 @@
+import { Text } from "react-native-paper";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useFavorites } from "@/hooks/use-favorites";
 import type { Character } from "@/models/character";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, Image, StyleSheet, Text, View } from "react-native";
+import { Pressable, Image, StyleSheet, View } from "react-native";
 
 type CharacterCardProps = {
   character: Character;
@@ -11,13 +12,13 @@ type CharacterCardProps = {
 
 export function CharacterCard({ character }: CharacterCardProps) {
   const router = useRouter();
-  const { isFavorite, toggleFavorite } = useFavorites();
+  const { isFavorite, toggleFavorite, status } = useFavorites();
   const [savingFavorite, setSavingFavorite] = useState(false);
   const characterId = String(character.id);
   const favorite = isFavorite(characterId);
 
   const toggle = async () => {
-    if (savingFavorite) return;
+    if (savingFavorite || status !== "success") return;
     setSavingFavorite(true);
     try {
       await toggleFavorite(characterId);
@@ -31,9 +32,7 @@ export function CharacterCard({ character }: CharacterCardProps) {
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
 
   const hasImage =
-    imageSrc !== "" &&
-    imageSrc !== "false" &&
-    failedImageUrl !== imageSrc;
+    imageSrc !== "" && imageSrc !== "false" && failedImageUrl !== imageSrc;
 
   return (
     <View style={styles.card}>
@@ -67,12 +66,23 @@ export function CharacterCard({ character }: CharacterCardProps) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${favorite ? "Retirer" : "Ajouter"} ${character.name} ${favorite ? "des" : "aux"} favoris`}
-          accessibilityState={{ selected: favorite, disabled: savingFavorite, busy: savingFavorite }}
-          disabled={savingFavorite}
+          accessibilityState={{
+            selected: favorite,
+            disabled: savingFavorite || status !== "success",
+            busy: savingFavorite,
+          }}
+          disabled={savingFavorite || status !== "success"}
           onPress={() => void toggle()}
-          style={({ pressed }) => [styles.favoriteButton, { opacity: pressed || savingFavorite ? 0.5 : 1 }]}
+          style={({ pressed }) => [
+            styles.favoriteButton,
+            { opacity: pressed || savingFavorite ? 0.5 : 1 },
+          ]}
         >
-          <Ionicons name={favorite ? "star" : "star-outline"} size={28} color={favorite ? "#F4B400" : "#666"} />
+          <Ionicons
+            name={favorite ? "star" : "star-outline"}
+            size={28}
+            color={favorite ? "#F4B400" : "#666"}
+          />
         </Pressable>
       </View>
     </View>
@@ -118,10 +128,10 @@ const styles = StyleSheet.create({
     color: "#555",
   },
   placeholder: {
-  height: 180,
-  width: "100%",
-  backgroundColor: "#eee",
-  alignItems: "center",
-  justifyContent: "center",
-},
+    height: 180,
+    width: "100%",
+    backgroundColor: "#eee",
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });
