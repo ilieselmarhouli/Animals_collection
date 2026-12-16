@@ -74,18 +74,9 @@ Sous Linux, macOS ou WSL :
 cp .env.example .env.local
 ```
 
-Renseigner les valeurs correspondant au projet Firebase utilisé :
+Les valeurs du projet Firebase de l’équipe sont déjà dans `.env.example` : il n’y a rien à remplir.
 
-```dotenv
-EXPO_PUBLIC_FIREBASE_API_KEY=
-EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=
-EXPO_PUBLIC_FIREBASE_PROJECT_ID=
-EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=
-EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
-EXPO_PUBLIC_FIREBASE_APP_ID=
-```
-
-Ces valeurs se trouvent dans la console Firebase, dans **Paramètres du projet → Général → Vos applications → application Web → configuration du SDK**. `.env.local` est exclu de Git. Les variables `EXPO_PUBLIC_` sont intégrées à l’application cliente ; les autorisations d’accès aux données sont définies par les règles Firestore.
+Pour utiliser un autre projet Firebase, ces valeurs se trouvent dans la console Firebase, dans **Paramètres du projet → Général → Vos applications → application Web → configuration du SDK**. `.env.local` est exclu de Git. Les variables `EXPO_PUBLIC_` sont intégrées à l’application cliente ; les autorisations d’accès aux données sont définies par les règles Firestore.
 
 Pour préparer un nouveau projet Firebase, ou vérifier celui de l’équipe :
 
