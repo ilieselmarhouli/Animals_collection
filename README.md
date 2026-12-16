@@ -8,10 +8,22 @@ Application réalisée avec Expo, React Native et TypeScript, utilisable sur nav
 
 Projet réalisé en binôme par Ilies El Marhouli et Elias Zerar. Les trois CRUD sont répartis entre les deux membres.
 
-| Prénom et nom     | Compte GitHub                                         | Travail réalisé et CRUD                                                                                                                                                                                                    |
-| ----------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ilies El Marhouli | [ilieselmarhouli](https://github.com/ilieselmarhouli) | Catalogue et API publique, filtres combinables, pagination, favoris annotés et compteur partagé, regroupement des favoris, création et gestion des personnages personnels. CRUD des favoris et des personnages personnels. |
-| Elias Zerar       | [EliasZerar](https://github.com/EliasZerar)           | Authentification : inscription et connexion, page de détail des personnages, pages Compte et Profil, page introuvable (`+not-found.tsx`) et déploiement sur Firebase Hosting. CRUD des profils utilisateurs.               |
+| Membre            | Compte GitHub                                         |
+| ----------------- | ----------------------------------------------------- |
+| Ilies El Marhouli | [ilieselmarhouli](https://github.com/ilieselmarhouli) |
+| Elias Zerar       | [EliasZerar](https://github.com/EliasZerar)           |
+
+**Ilies El Marhouli**
+
+- Catalogue et API publique, filtres combinables et pagination.
+- Favoris annotés, compteur partagé et regroupement des favoris : **CRUD des favoris**.
+- Création et gestion des personnages personnels : **CRUD des personnages personnels**.
+
+**Elias Zerar**
+
+- Authentification : inscription et connexion, gestion du compte et du profil : **CRUD des profils utilisateurs**.
+- Page de détail des personnages et page introuvable (`+not-found.tsx`).
+- Déploiement sur Firebase Hosting.
 
 ## Fonctionnalités
 
@@ -110,17 +122,18 @@ Créer un compte depuis l’écran d’inscription, puis utiliser le catalogue. 
 
 Les chemins ci-dessous sont relatifs à l’adresse du site. Les groupes `(tabs)` et `(auth)` organisent les fichiers sans apparaître dans les URL, selon le [fonctionnement d’Expo Router](https://docs.expo.dev/router/basics/core-concepts/).
 
-| Écran                      | URL                                 | Accès                  |
-| -------------------------- | ----------------------------------- | ---------------------- |
-| Connexion                  | `/login`                            | Visiteur               |
-| Inscription                | `/register`                         | Visiteur               |
-| Catalogue des personnages  | `/`                                 | Utilisateur connecté   |
-| Favoris et notes           | `/favorites`                        | Utilisateur connecté   |
-| Création d’un personnage   | `/create-character`                 | Utilisateur connecté   |
-| Gestion de ses personnages | `/my-characters`                    | Utilisateur connecté   |
-| Compte et profil           | `/account`                          | Utilisateur connecté   |
-| Détail d’un personnage     | `/characters/:id`                   | Utilisateur connecté   |
-| Page introuvable           | URL ne correspondant à aucune route | Écran `+not-found.tsx` |
+| Écran                      | URL                 |
+| -------------------------- | ------------------- |
+| Connexion                  | `/login`            |
+| Inscription                | `/register`         |
+| Catalogue des personnages  | `/`                 |
+| Favoris et notes           | `/favorites`        |
+| Création d’un personnage   | `/create-character` |
+| Gestion de ses personnages | `/my-characters`    |
+| Compte et profil           | `/account`          |
+| Détail d’un personnage     | `/characters/:id`   |
+
+Les écrans de connexion et d’inscription sont destinés aux visiteurs. Les autres écrans du tableau nécessitent une connexion. Une URL ne correspondant à aucune route affiche la page introuvable `+not-found.tsx`.
 
 Exemples de détail : `/characters/1344` pour un personnage de l’API, et `/characters/custom-<documentId>` pour une création personnelle. Un identifiant inconnu ou une création inaccessible affiche un message de personnage introuvable.
 
@@ -178,11 +191,11 @@ Le service possède un type `CharacterResponse` pour la réponse de l’API. Il 
 
 `fetchCharacters()` demande d’abord le total de personnages, puis récupère le catalogue complet en utilisant ce total comme limite. `useCharacters()` associe ces données aux créations de l’utilisateur connecté. `useCharacterFilters()` combine les filtres par nom, sexe et clan, puis applique la pagination de 20 résultats. La liste filtrée est calculée à partir des données et des filtres, sans être stockée dans un état supplémentaire.
 
-`useCharacters()` utilise `useFocusEffect` avec un callback mémorisé par `useCallback` pour recharger le catalogue au retour sur cet écran. La recherche et les filtres sont conservés. Une ancienne réponse est ignorée après la perte du focus. Un changement de page réutilise le catalogue déjà chargé.
+`useCharacters()` utilise `useFocusEffect` avec un callback mémorisé par `useCallback` pour déclencher le chargement du catalogue à la prise de focus. Une fois les données de l’API chargées avec succès, la liste est conservée lors des retours sur cet écran, sans relancer l’API. La recherche et les filtres sont conservés. Le nettoyage invalide les requêtes en cours après la perte du focus. La fonction `reload()` relit le cache puis tente d’actualiser les données depuis l’API. Un changement de page réutilise le catalogue déjà chargé.
 
-Les personnages sans URL d’image sont écartés. Avant l’affichage d’une page, les URL inconnues sont vérifiées par une requête `HEAD`, avec un délai de cinq secondes. Les réponses HTTP 404 et 410 entraînent le retrait des personnages concernés et le remplissage de la page avec les résultats suivants. Si la vérification échoue ou expire, le personnage est conservé. La carte affiche un remplacement si le chargement effectif de l’image échoue.
+Les personnages sans URL d’image sont écartés. Les cartes s’affichent sans attendre le contrôle des images : les URL inconnues sont vérifiées en arrière-plan par une requête `HEAD`, avec un délai de cinq secondes. Les réponses HTTP 404 et 410 entraînent le retrait des personnages concernés et le remplissage de la page avec les résultats suivants. Si la vérification échoue ou expire, le personnage est conservé. La carte affiche un remplacement si le chargement effectif de l’image échoue. Les boutons de pagination restent disponibles pendant les vérifications.
 
-Les résultats de vérification des images sont mémorisés pendant la consultation et réinitialisés au rechargement du catalogue. Ce cache est en mémoire et ne fournit pas un mode hors ligne complet.
+Les résultats de vérification des images sont mémorisés pendant la consultation et réinitialisés au rechargement du catalogue. Cette mémorisation en mémoire est distincte du cache persistant des données du catalogue présenté dans la section « Bonus réalisés ».
 
 ## Firebase : les trois collections
 
@@ -257,6 +270,18 @@ npx expo export -p web
 
 La commande `npm run deploy` publie uniquement l’hébergement. Les règles Firestore doivent être publiées séparément dans la console comme indiqué dans la configuration Firebase. Après publication, vérifier le catalogue, la connexion et le rechargement d’un détail directement depuis son URL. Référence : [documentation Firebase Hosting](https://firebase.google.com/docs/hosting/quickstart).
 
+## Bonus réalisés
+
+### Cache persistant du catalogue — Elias Zerar
+
+Le service `src/services/characters-cache-service.ts` utilise AsyncStorage pour enregistrer les données du catalogue de l’API sur l’appareil, sous la clé `characters-cache-v1`. Le stockage contient l’identifiant, le nom, les URL des images, le sexe et le clan des personnages.
+
+- Lors d’un chargement, le catalogue enregistré est affiché dès sa lecture, pendant que la requête vers l’API se poursuit.
+- Lorsque l’API répond, les données affichées sont actualisées et le cache est sauvegardé pour les prochains lancements.
+- Si l’appel à l’API échoue et qu’un cache est disponible, les données du catalogue restent consultables.
+
+Cette fonctionnalité correspond au bonus « cache ou mode hors ligne » du sujet. Le cache porte sur les données du catalogue ; il ne constitue pas un mode hors ligne complet pour les images, les fiches de détail et les opérations Firebase.
+
 ## Vérifications avant le rendu
 
 ```bash
@@ -270,28 +295,75 @@ Avec deux comptes distincts, vérifier que les profils, favoris et créations du
 
 ## Captures d’écran
 
-Les captures fournies par l’équipe sont conservées dans `docs/screenshots/`, avec cinq captures mobiles et quatre captures web.
+Les captures fournies par l’équipe sont conservées dans `docs/screenshots/`, avec cinq captures mobiles et quatre captures web. Cliquer sur le titre d’une capture pour la déplier ou la replier.
 
 ### Téléphone avec Expo Go
 
-| Catalogue et filtres                                                                                                      | Détail d’Orochimaru                                                                                                    | Création d’un personnage                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/screenshots/mobile/catalogue.png" alt="Catalogue Naruto, filtres et pagination sur téléphone" width="240"> | <img src="docs/screenshots/mobile/detail-orochimaru.png" alt="Fiche détaillée d’Orochimaru sur téléphone" width="240"> | <img src="docs/screenshots/mobile/creation-personnage.png" alt="Formulaire de création d’un personnage sur téléphone" width="240"> |
+<details open>
+<summary>Catalogue et filtres</summary>
 
-| Compte et profil                                                                                            | Favoris et note personnelle                                                                                                     |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/screenshots/mobile/compte.png" alt="Compte et profil utilisateur sur téléphone" width="240"> | <img src="docs/screenshots/mobile/favoris.png" alt="Favoris regroupés par date et saisie d’une note sur téléphone" width="240"> |
+<img src="docs/screenshots/mobile/catalogue.png" alt="Catalogue Naruto, filtres et pagination sur téléphone" width="260">
+
+</details>
+
+<details>
+<summary>Détail d’Orochimaru</summary>
+
+<img src="docs/screenshots/mobile/detail-orochimaru.png" alt="Fiche détaillée d’Orochimaru sur téléphone" width="260">
+
+</details>
+
+<details>
+<summary>Création d’un personnage</summary>
+
+<img src="docs/screenshots/mobile/creation-personnage.png" alt="Formulaire de création d’un personnage sur téléphone" width="260">
+
+</details>
+
+<details>
+<summary>Compte et profil</summary>
+
+<img src="docs/screenshots/mobile/compte.png" alt="Compte et profil utilisateur sur téléphone" width="260">
+
+</details>
+
+<details>
+<summary>Favoris et note personnelle</summary>
+
+<img src="docs/screenshots/mobile/favoris.png" alt="Favoris regroupés par date et saisie d’une note sur téléphone" width="260">
+
+</details>
 
 ### Navigateur web
 
-| Connexion                                                                                              | Compte et profil — capture 1                                                                                                  |
-| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/screenshots/web/connexion.png" alt="Écran de connexion dans le navigateur" width="480"> | <img src="docs/screenshots/web/compte-1.png" alt="Compte et profil dans le navigateur, première capture fournie" width="480"> |
+<details open>
+<summary>Connexion</summary>
 
-| Compte et profil — capture 2                                                                                                 | Détail de Sasuke Uchiha                                                                                                  |
-| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| <img src="docs/screenshots/web/compte-2.png" alt="Compte et profil dans le navigateur, seconde capture fournie" width="480"> | <img src="docs/screenshots/web/detail-sasuke.png" alt="Fiche détaillée de Sasuke Uchiha dans le navigateur" width="480"> |
+<img src="docs/screenshots/web/connexion.png" alt="Écran de connexion dans le navigateur" width="640">
+
+</details>
+
+<details>
+<summary>Compte et profil — capture 1</summary>
+
+<img src="docs/screenshots/web/compte-1.png" alt="Compte et profil dans le navigateur, première capture fournie" width="640">
+
+</details>
+
+<details>
+<summary>Compte et profil — capture 2</summary>
+
+<img src="docs/screenshots/web/compte-2.png" alt="Compte et profil dans le navigateur, seconde capture fournie" width="640">
+
+</details>
+
+<details>
+<summary>Détail de Sasuke Uchiha</summary>
+
+<img src="docs/screenshots/web/detail-sasuke.png" alt="Fiche détaillée de Sasuke Uchiha dans le navigateur" width="640">
+
+</details>
 
 ## Usage de l’intelligence artificielle
 
-ChatGPT (Codex) a été utilisé pour la revue du projet, pour proposer des idées d’amélioration et pour repérer les éléments oubliés par rapport aux cours et au sujet. L’outil a également accompagné certaines modifications du code et la rédaction de ce README. Chaque membre reste responsable de comprendre et de pouvoir expliquer le code qu’il présente.
+l’intelligence artificielle a été utilisé pour la revue du projet, pour proposer des idées d’amélioration et pour repérer les éléments oubliés par rapport aux cours et au sujet et la rédaction de ce README.
