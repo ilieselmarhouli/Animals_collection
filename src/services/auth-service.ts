@@ -2,12 +2,16 @@ import { FirebaseError } from "firebase/app";
 import {
   createUserWithEmailAndPassword,
   deleteUser,
+  EmailAuthProvider,
   onAuthStateChanged,
+  reauthenticateWithCredential,
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
   User,
 } from "firebase/auth";
 import { AppUser } from "@/models/user";
+import { deleteAllCustomCharacters } from "@/services/custom-characters-service";
+import { deleteAllFavorites } from "@/services/favorite-service";
 import { auth } from "@/services/firebase";
 import {
   deleteProfile,
@@ -33,9 +37,17 @@ export async function signIn(email: string, password: string) {
 export async function signOut() {
   await firebaseSignOut(auth);
 }
-export async function deleteAccount() {
+export async function deleteAccount(password: string) {
   const user = auth.currentUser;
-  if (!user) throw new Error("Aucun utilisateur connecté.");
+  if (!user?.email) throw new Error("Aucun utilisateur connecté.");
+
+  await reauthenticateWithCredential(
+    user,
+    EmailAuthProvider.credential(user.email, password),
+  );
+
+  await deleteAllFavorites(user.uid);
+  await deleteAllCustomCharacters(user.uid);
 
   const backup = await getProfile(user.uid);
   await deleteProfile(user.uid);

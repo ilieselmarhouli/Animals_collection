@@ -1,6 +1,7 @@
-import { Alert, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { ActivityIndicator, Button, Snackbar, Text } from "react-native-paper";
 
+import { DeleteAccountForm } from "@/components/delete-account-form";
 import { ProfileEditForm } from "@/components/profile-edit-form";
 import { useDeleteAccount } from "@/hooks/use-delete-account";
 import { useEditProfileForm } from "@/hooks/use-edit-profile-form";
@@ -12,33 +13,7 @@ export default function AccountScreen() {
   const profile =
     profileState.status === "success" ? profileState.profile : null;
   const form = useEditProfileForm(profile);
-  const { remove } = useDeleteAccount();
-
-  async function handleDelete() {
-    const message = await remove();
-    if (!message) return;
-    if (Platform.OS === "web") window.alert(message);
-    else Alert.alert("Erreur", message);
-  }
-
-  function confirmDelete() {
-    const text =
-      "Votre compte et votre profil seront définitivement supprimés. Continuer ?";
-
-    if (Platform.OS === "web") {
-      if (window.confirm(text)) void handleDelete();
-      return;
-    }
-
-    Alert.alert("Supprimer le compte", text, [
-      { text: "Annuler", style: "cancel" },
-      {
-        text: "Supprimer",
-        style: "destructive",
-        onPress: () => void handleDelete(),
-      },
-    ]);
-  }
+  const deletion = useDeleteAccount();
 
   if (profileState.status === "loading") {
     return (
@@ -62,7 +37,10 @@ export default function AccountScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.card}>
           <Text variant="headlineMedium" style={styles.title}>
             Mon profil
@@ -99,9 +77,19 @@ export default function AccountScreen() {
           <Button mode="outlined" onPress={() => void signOut()}>
             Se déconnecter
           </Button>
-          <Button mode="text" textColor="#C2410C" onPress={confirmDelete}>
-            Supprimer le compte
-          </Button>
+          {deletion.confirming ? (
+            <DeleteAccountForm
+              password={deletion.password}
+              formState={deletion.formState}
+              onChangePassword={deletion.setPassword}
+              onCancel={deletion.cancel}
+              onSubmit={() => void deletion.submit()}
+            />
+          ) : (
+            <Button mode="text" textColor="#C2410C" onPress={deletion.start}>
+              Supprimer le compte
+            </Button>
+          )}
         </View>
       </ScrollView>
 
