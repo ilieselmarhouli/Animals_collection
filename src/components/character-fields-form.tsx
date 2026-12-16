@@ -9,7 +9,7 @@ const sexOptions = [
   { label: "Non renseigné", value: "" },
   { label: "Masculin", value: "Male" },
   { label: "Féminin", value: "Female" },
-];
+] as const;
 
 const textFields: {
   key: Exclude<keyof CharacterFields, "sex">;
