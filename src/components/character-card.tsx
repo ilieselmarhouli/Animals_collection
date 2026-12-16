@@ -2,9 +2,10 @@ import { Text } from "react-native-paper";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useFavorites } from "@/hooks/use-favorites";
 import { mainImageUrl, type Character } from "@/models/character";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, Image, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 type CharacterCardProps = {
   character: Character;
@@ -50,6 +51,8 @@ export function CharacterCard({ character }: CharacterCardProps) {
           <Image
             source={{ uri: imageSrc }}
             style={styles.image}
+            contentFit="cover"
+            transition={150}
             accessibilityLabel={character.name}
             onError={() => setFailedImageUrl(imageSrc)}
           />
@@ -100,7 +103,6 @@ const styles = StyleSheet.create({
   image: {
     width: "100%",
     height: 180,
-    resizeMode: "cover",
   },
   favoriteButton: {
     minWidth: 48,
