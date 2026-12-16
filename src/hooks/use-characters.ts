@@ -14,6 +14,7 @@ type CharactersState =
 
 export function useCharacters(customCharacters: Character[] = []) {
   const requestId = useRef(0);
+  const loaded = useRef(false);
   const [imageAvailability, setImageAvailability] = useState(
     () => new Map<string, boolean>(),
   );
@@ -29,6 +30,7 @@ export function useCharacters(customCharacters: Character[] = []) {
     try {
       const characters = await fetchCharacters();
       if (currentRequest !== requestId.current) return;
+      loaded.current = true;
       setState({ status: "success", data: characters });
     } catch {
       if (currentRequest !== requestId.current) return;
@@ -41,7 +43,8 @@ export function useCharacters(customCharacters: Character[] = []) {
 
   useFocusEffect(
     useCallback(() => {
-      void reload();
+      // Déjà chargé : on garde la liste en revenant d'un détail
+      if (!loaded.current) void reload();
       return () => {
         requestId.current += 1;
       };
@@ -92,6 +95,7 @@ export function useCharacters(customCharacters: Character[] = []) {
     reload,
     checkingImages,
     totalResults: pagination.filteredCharacters.length,
-    visibleCharacters: checkingImages ? [] : pagination.paginatedCharacters,
+    // Les cartes s'affichent sans attendre la vérification des images
+    visibleCharacters: pagination.paginatedCharacters,
   };
 }

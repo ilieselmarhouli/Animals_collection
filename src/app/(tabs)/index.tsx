@@ -60,7 +60,7 @@ export default function Index() {
             mode="outlined"
             compact
             onPress={previousPage}
-            disabled={page <= 1 || checkingImages}
+            disabled={page <= 1}
           >
             Précédent
           </Button>
@@ -72,7 +72,7 @@ export default function Index() {
             mode="outlined"
             compact
             onPress={nextPage}
-            disabled={page >= totalPages || checkingImages}
+            disabled={page >= totalPages}
           >
             Suivant
           </Button>
