@@ -1,5 +1,9 @@
 import { mainImageUrl, type Character } from "@/models/character";
 import {
+  readCachedCharacters,
+  saveCachedCharacters,
+} from "@/services/characters-cache-service";
+import {
   fetchCharacters,
   hasAvailableImage,
 } from "@/services/characters-service";
@@ -24,16 +28,23 @@ export function useCharacters(customCharacters: Character[] = []) {
 
   const reload = useCallback(async () => {
     const currentRequest = ++requestId.current;
-    setState({ status: "loading" });
+    setState((current) =>
+      current.status === "success" ? current : { status: "loading" },
+    );
     setImageAvailability(new Map());
+
+    const cached = await readCachedCharacters();
+    if (currentRequest !== requestId.current) return;
+    if (cached) setState({ status: "success", data: cached });
 
     try {
       const characters = await fetchCharacters();
       if (currentRequest !== requestId.current) return;
       loaded.current = true;
       setState({ status: "success", data: characters });
+      void saveCachedCharacters(characters);
     } catch {
-      if (currentRequest !== requestId.current) return;
+      if (currentRequest !== requestId.current || cached) return;
       setState({
         status: "error",
         message: "Impossible de récupérer les personnages.",
