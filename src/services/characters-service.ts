@@ -69,7 +69,7 @@ type CharacterResponse = {
   natureType?: string[];
   jutsu?: string[];
   personal?: {
-    sex?: string;
+    sex?: "Male" | "Female";
     birthdate?: string;
     clan?: ApiText;
     affiliation?: ApiText;

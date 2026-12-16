@@ -3,7 +3,7 @@ export type Character = {
   createdBy?: string;
   name: string;
   images: string[];
-  sex?: string;
+  sex?: "Male" | "Female" | "";
   clan?: string;
 };
 
@@ -49,7 +49,7 @@ export function toCharacterFields(
   fields: Partial<CharacterFields> = {},
 ): CharacterFields {
   return {
-    sex: fields.sex?.trim() ?? "",
+    sex: fields.sex ?? "",
     birthdate: fields.birthdate?.trim() ?? "",
     clan: fields.clan?.trim() ?? "",
     affiliation: fields.affiliation?.trim() ?? "",
