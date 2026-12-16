@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { toCharacterFields } from "@/models/character";
+import { toCharacterFields, validateCharacter } from "@/models/character";
 import { createCharacter } from "@/services/custom-characters-service";
 
 export function useCreateCharacter() {
@@ -13,13 +13,9 @@ export function useCreateCharacter() {
   const [hasError, setHasError] = useState(false);
   const submit = async () => {
     if (!user || saving) return;
-    if (
-      !name.trim() ||
-      name.trim().length > 100 ||
-      !/^https:\/\/\S+$/.test(imageUrl.trim()) ||
-      imageUrl.trim().length > 2000
-    ) {
-      setMessage("Renseignez un nom et une URL d’image HTTPS valide.");
+    const validationError = validateCharacter(name, imageUrl, fields);
+    if (validationError) {
+      setMessage(validationError);
       setHasError(true);
       return;
     }

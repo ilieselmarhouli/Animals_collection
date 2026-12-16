@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useFavorites } from "@/hooks/use-favorites";
-import { MAX_FAVORITE_NOTE_LENGTH } from "@/models/favorite";
+import { isValidFavoriteNote } from "@/models/favorite";
 
 export function useFavoriteNote(characterId: string) {
   const { isFavorite, noteOf, updateNote, status } = useFavorites();
@@ -24,7 +24,7 @@ export function useFavoriteNote(characterId: string) {
   };
   const save = async () => {
     if (!ready || saving || !changed) return;
-    if (note.length > MAX_FAVORITE_NOTE_LENGTH) {
+    if (!isValidFavoriteNote(note)) {
       setFormStatus("error");
       return;
     }

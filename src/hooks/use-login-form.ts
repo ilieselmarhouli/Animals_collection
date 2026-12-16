@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { isValidEmail, isValidPassword } from "@/models/auth";
+import { validateCredentials } from "@/models/auth";
 import { FormState } from "@/models/form";
 import { authErrorMessage, signIn } from "@/services/auth-service";
 
@@ -12,15 +12,9 @@ export function useLoginForm() {
   const submit = async () => {
     if (formState.status === "submitting") return;
 
-    if (!isValidEmail(email)) {
-      setFormState({ status: "error", message: "Adresse email invalide." });
-      return;
-    }
-    if (!isValidPassword(password)) {
-      setFormState({
-        status: "error",
-        message: "Le mot de passe doit contenir au moins 6 caractères.",
-      });
+    const credentialsError = validateCredentials(email, password);
+    if (credentialsError) {
+      setFormState({ status: "error", message: credentialsError });
       return;
     }
 
