@@ -11,8 +11,8 @@ import {
 } from "firebase/firestore";
 import { FirebaseError } from "firebase/app";
 import {
-  CHARACTER_FIELD_LIMITS,
   toCharacterFields,
+  validateCharacter,
   type CharacterDetail,
   type CharacterFields,
 } from "@/models/character";
@@ -52,26 +52,12 @@ function characterData(
   imageUrl: string,
   details: Partial<CharacterFields>,
 ) {
-  const trimmedName = name.trim();
-  const trimmedUrl = imageUrl.trim();
-  if (!trimmedName || trimmedName.length > 100)
-    throw new Error("Nom invalide.");
-  if (!/^https:\/\/\S+$/.test(trimmedUrl) || trimmedUrl.length > 2000)
-    throw new Error("URL HTTPS invalide.");
-  const fields = toCharacterFields(details);
-  if (!["", "Male", "Female"].includes(fields.sex))
-    throw new Error("Sexe invalide.");
-  for (const key of Object.keys(
-    CHARACTER_FIELD_LIMITS,
-  ) as (keyof CharacterFields)[]) {
-    if (fields[key].length > CHARACTER_FIELD_LIMITS[key]) {
-      throw new Error(`Le champ ${key} est trop long.`);
-    }
-  }
+  const error = validateCharacter(name, imageUrl, details);
+  if (error) throw new Error(error);
   return {
-    name: trimmedName,
-    images: [trimmedUrl],
-    ...fields,
+    name: name.trim(),
+    images: [imageUrl.trim()],
+    ...toCharacterFields(details),
   };
 }
 

@@ -1,4 +1,4 @@
-import type { Character } from "@/models/character";
+import { mainImageUrl, type Character } from "@/models/character";
 import {
   fetchCharacters,
   hasAvailableImage,
@@ -52,17 +52,14 @@ export function useCharacters(customCharacters: Character[] = []) {
     ...customCharacters,
     ...(state.status === "success" ? state.data : []),
   ].filter((character) => {
-    const url = character.images?.[0]?.trim();
-    return url && url !== "false" && imageAvailability.get(url) !== false;
+    const url = mainImageUrl(character);
+    return url !== null && imageAvailability.get(url) !== false;
   });
   const pagination = useCharacterFilters(characters);
-  const imageUrls = JSON.stringify([
-    ...new Set(
-      pagination.paginatedCharacters.map((character) =>
-        character.images[0].trim(),
-      ),
-    ),
-  ]);
+  const pageUrls = pagination.paginatedCharacters
+    .map(mainImageUrl)
+    .filter((url) => url !== null);
+  const imageUrls = JSON.stringify([...new Set(pageUrls)]);
 
   useEffect(() => {
     if (state.status !== "success") return;
@@ -87,9 +84,7 @@ export function useCharacters(customCharacters: Character[] = []) {
 
   const checkingImages =
     state.status === "success" &&
-    pagination.paginatedCharacters.some(
-      (character) => !imageAvailability.has(character.images[0].trim()),
-    );
+    pageUrls.some((url) => !imageAvailability.has(url));
 
   return {
     ...pagination,

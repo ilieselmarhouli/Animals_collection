@@ -10,7 +10,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 
-import { MAX_FAVORITE_NOTE_LENGTH, type Favorite } from "@/models/favorite";
+import { isValidFavoriteNote, type Favorite } from "@/models/favorite";
 import { db } from "@/services/firebase";
 
 function favoritesOf(uid: string) {
@@ -51,8 +51,7 @@ export async function updateFavoriteNote(
   characterId: string,
   note: string,
 ) {
-  if (note.length > MAX_FAVORITE_NOTE_LENGTH)
-    throw new Error("Note trop longue.");
+  if (!isValidFavoriteNote(note)) throw new Error("Note trop longue.");
   await updateDoc(doc(favoritesOf(uid), characterId), { note });
 }
 

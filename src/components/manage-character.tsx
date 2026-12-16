@@ -1,6 +1,10 @@
 import { Button, HelperText, Text, TextInput } from "react-native-paper";
 import { StyleSheet, View } from "react-native";
-import type { CharacterDetail } from "@/models/character";
+import {
+  MAX_CHARACTER_NAME_LENGTH,
+  MAX_IMAGE_URL_LENGTH,
+  type CharacterDetail,
+} from "@/models/character";
 import { CharacterFieldsForm } from "@/components/character-fields-form";
 import { useManageCharacter } from "@/hooks/use-manage-character";
 
@@ -34,7 +38,7 @@ export function ManageCharacter({ character }: { character: CharacterDetail }) {
             accessibilityLabel="Nom du personnage"
             value={name}
             onChangeText={setName}
-            maxLength={100}
+            maxLength={MAX_CHARACTER_NAME_LENGTH}
             disabled={busy}
             style={styles.input}
           />
@@ -47,7 +51,7 @@ export function ManageCharacter({ character }: { character: CharacterDetail }) {
             accessibilityLabel="URL de l’image"
             value={imageUrl}
             onChangeText={setImageUrl}
-            maxLength={2000}
+            maxLength={MAX_IMAGE_URL_LENGTH}
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="url"

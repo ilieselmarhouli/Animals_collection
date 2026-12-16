@@ -1,15 +1,10 @@
 import { Text } from "react-native-paper";
 import { ManageCharacter } from "@/components/manage-character";
-import { useAuth } from "@/hooks/use-auth";
 import { useCustomCharacters } from "@/hooks/use-custom-characters";
 import { FlatList, StyleSheet, View } from "react-native";
 
 export default function MyCharactersScreen() {
-  const { user } = useAuth();
   const { characters, error } = useCustomCharacters();
-  const mine = characters.filter(
-    (character) => character.createdBy === user?.uid,
-  );
   return (
     <View style={styles.screen}>
       <Text style={styles.title}>Mes personnages ajoutés</Text>
@@ -17,7 +12,7 @@ export default function MyCharactersScreen() {
         <Text>Impossible de charger vos personnages.</Text>
       ) : (
         <FlatList
-          data={mine}
+          data={characters}
           keyExtractor={(item) => String(item.id)}
           renderItem={({ item }) => <ManageCharacter character={item} />}
           ListEmptyComponent={

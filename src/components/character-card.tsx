@@ -1,7 +1,7 @@
 import { Text } from "react-native-paper";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useFavorites } from "@/hooks/use-favorites";
-import type { Character } from "@/models/character";
+import { mainImageUrl, type Character } from "@/models/character";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, Image, StyleSheet, View } from "react-native";
@@ -28,11 +28,10 @@ export function CharacterCard({ character }: CharacterCardProps) {
     }
   };
 
-  const imageSrc = character.images?.[0] ?? "";
+  const imageSrc = mainImageUrl(character);
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
 
-  const hasImage =
-    imageSrc !== "" && imageSrc !== "false" && failedImageUrl !== imageSrc;
+  const hasImage = imageSrc !== null && failedImageUrl !== imageSrc;
 
   return (
     <View style={styles.card}>

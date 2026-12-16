@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useFavorites } from "@/hooks/use-favorites";
-import type { Character } from "@/models/character";
-import { groupFavoritesByDate } from "@/models/favorite";
+import { unavailableCharacter, type Character } from "@/models/character";
+import { groupFavoritesByDate, groupInRows } from "@/models/favorite";
 import { fetchCharacter } from "@/services/characters-service";
 
 type State =
@@ -40,11 +40,7 @@ export function useFavoriteCharacters(numColumns = 1) {
       (characters) => {
         const data = characters.map(
           (character, index) =>
-            character ?? {
-              id: characterIds[index],
-              name: "Personnage indisponible",
-              images: [],
-            },
+            character ?? unavailableCharacter(characterIds[index]),
         );
         if (active) setResult({ key, state: { status: "success", data } });
       },
@@ -72,16 +68,7 @@ export function useFavoriteCharacters(numColumns = 1) {
     referenceDate,
   ).map((section) => ({
     ...section,
-    data: Array.from(
-      { length: Math.ceil(section.data.length / numColumns) },
-      (_, index) => ({
-        key: String(section.data[index * numColumns].id),
-        characters: section.data.slice(
-          index * numColumns,
-          (index + 1) * numColumns,
-        ),
-      }),
-    ),
+    data: groupInRows(section.data, numColumns),
   }));
 
   return { state, sections, reload: () => setAttempt((value) => value + 1) };

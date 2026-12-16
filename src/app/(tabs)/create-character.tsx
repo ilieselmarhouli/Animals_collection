@@ -1,5 +1,9 @@
 import { Button, HelperText, Text, TextInput } from "react-native-paper";
 import { useCreateCharacter } from "@/hooks/use-create-character";
+import {
+  MAX_CHARACTER_NAME_LENGTH,
+  MAX_IMAGE_URL_LENGTH,
+} from "@/models/character";
 import { CharacterFieldsForm } from "@/components/character-fields-form";
 import {
   KeyboardAvoidingView,
@@ -39,7 +43,7 @@ export default function CreateCharacterScreen() {
           placeholder="Nom du personnage"
           value={name}
           onChangeText={setName}
-          maxLength={100}
+          maxLength={MAX_CHARACTER_NAME_LENGTH}
           disabled={saving}
           style={styles.input}
         />
@@ -56,7 +60,7 @@ export default function CreateCharacterScreen() {
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="url"
-          maxLength={2000}
+          maxLength={MAX_IMAGE_URL_LENGTH}
           disabled={saving}
           style={styles.input}
         />

@@ -1,11 +1,11 @@
 import {
+  listClans,
   matchesFilters,
+  paginateCharacters,
   type Character,
   type CharacterFilter,
 } from "@/models/character";
 import { useState } from "react";
-
-const PAGE_SIZE = 20;
 
 export function useCharacterFilters(items: Character[]) {
   const [selectedPage, setPage] = useState(1);
@@ -15,30 +15,14 @@ export function useCharacterFilters(items: Character[]) {
     clan: "",
   });
 
-  const clans = Array.from(
-    new Set([
-      ...items.flatMap((character) =>
-        (character.clan ?? "")
-          .split(",")
-          .map((clan) => clan.trim())
-          .filter(Boolean),
-      ),
-      ...(filters.clan ? [filters.clan] : []),
-    ]),
-  ).sort((first, second) => first.localeCompare(second));
-
+  const clans = listClans(items, filters.clan);
   const filteredCharacters = items.filter((character) =>
     matchesFilters(character, filters),
   );
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredCharacters.length / PAGE_SIZE),
-  );
-  const page = Math.min(selectedPage, totalPages);
-  const paginatedCharacters = filteredCharacters.slice(
-    (page - 1) * PAGE_SIZE,
-    page * PAGE_SIZE,
+  const { page, totalPages, paginatedCharacters } = paginateCharacters(
+    filteredCharacters,
+    selectedPage,
   );
 
   const setFilters = (nextFilters: CharacterFilter) => {

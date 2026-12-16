@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import type { CharacterDetail } from "@/models/character";
+import { mainImageUrl, type CharacterDetail } from "@/models/character";
 
 type CharacterDetailViewProps = {
   character: CharacterDetail;
@@ -9,7 +9,7 @@ type CharacterDetailViewProps = {
 
 export function CharacterDetailView({ character }: CharacterDetailViewProps) {
   const [imageFailed, setImageFailed] = useState(false);
-  const imageUrl = character.images[0];
+  const imageUrl = mainImageUrl(character);
 
   const rows = [
     { label: "Sexe", value: character.sex },
