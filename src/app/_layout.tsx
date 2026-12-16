@@ -34,13 +34,13 @@ function RootNavigator() {
         <Stack.Screen name="(auth)/register" />
       </Stack.Protected>
 
-
       <Stack.Protected guard={isAuthenticated}>
         <Stack.Screen name="(tabs)" options={{ title: "compte" }} />
         <Stack.Screen
           name="characters/[id]"
           options={{
             headerShown: true,
+            headerTransparent: false,
             title: "Personnage",
             headerBackTitle: "Retour",
           }}

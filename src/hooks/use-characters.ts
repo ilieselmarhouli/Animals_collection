@@ -1,5 +1,9 @@
 import { mainImageUrl, type Character } from "@/models/character";
 import {
+  readCachedCharacters,
+  saveCachedCharacters,
+} from "@/services/characters-cache-service";
+import {
   fetchCharacters,
   hasAvailableImage,
 } from "@/services/characters-service";
@@ -14,6 +18,7 @@ type CharactersState =
 
 export function useCharacters(customCharacters: Character[] = []) {
   const requestId = useRef(0);
+  const loaded = useRef(false);
   const [imageAvailability, setImageAvailability] = useState(
     () => new Map<string, boolean>(),
   );
@@ -23,15 +28,23 @@ export function useCharacters(customCharacters: Character[] = []) {
 
   const reload = useCallback(async () => {
     const currentRequest = ++requestId.current;
-    setState({ status: "loading" });
+    setState((current) =>
+      current.status === "success" ? current : { status: "loading" },
+    );
     setImageAvailability(new Map());
+
+    const cached = await readCachedCharacters();
+    if (currentRequest !== requestId.current) return;
+    if (cached) setState({ status: "success", data: cached });
 
     try {
       const characters = await fetchCharacters();
       if (currentRequest !== requestId.current) return;
+      loaded.current = true;
       setState({ status: "success", data: characters });
+      void saveCachedCharacters(characters);
     } catch {
-      if (currentRequest !== requestId.current) return;
+      if (currentRequest !== requestId.current || cached) return;
       setState({
         status: "error",
         message: "Impossible de récupérer les personnages.",
@@ -41,7 +54,8 @@ export function useCharacters(customCharacters: Character[] = []) {
 
   useFocusEffect(
     useCallback(() => {
-      void reload();
+      // Déjà chargé : on garde la liste en revenant d'un détail
+      if (!loaded.current) void reload();
       return () => {
         requestId.current += 1;
       };
@@ -92,6 +106,7 @@ export function useCharacters(customCharacters: Character[] = []) {
     reload,
     checkingImages,
     totalResults: pagination.filteredCharacters.length,
-    visibleCharacters: checkingImages ? [] : pagination.paginatedCharacters,
+    // Les cartes s'affichent sans attendre la vérification des images
+    visibleCharacters: pagination.paginatedCharacters,
   };
 }
