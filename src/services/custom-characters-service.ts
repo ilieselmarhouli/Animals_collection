@@ -5,6 +5,7 @@ import {
   collection,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
   query,
   where,
@@ -121,4 +122,11 @@ export async function updateCustomCharacter(
 }
 export async function deleteCustomCharacter(id: string) {
   await deleteDoc(doc(characters, id.slice(7)));
+}
+
+export async function deleteAllCustomCharacters(uid: string) {
+  const snapshot = await getDocs(
+    query(characters, where("createdBy", "==", uid)),
+  );
+  await Promise.all(snapshot.docs.map((character) => deleteDoc(character.ref)));
 }

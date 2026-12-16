@@ -3,6 +3,7 @@ import {
   deleteDoc,
   doc,
   DocumentData,
+  getDocs,
   onSnapshot,
   orderBy,
   query,
@@ -57,4 +58,9 @@ export async function updateFavoriteNote(
 
 export async function removeFavorite(uid: string, characterId: string) {
   await deleteDoc(doc(favoritesOf(uid), characterId));
+}
+
+export async function deleteAllFavorites(uid: string) {
+  const snapshot = await getDocs(favoritesOf(uid));
+  await Promise.all(snapshot.docs.map((favorite) => deleteDoc(favorite.ref)));
 }

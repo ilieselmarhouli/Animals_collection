@@ -20,12 +20,16 @@ export function isValidPassword(password: string): boolean {
   return password.length >= MIN_PASSWORD_LENGTH;
 }
 
+export function validatePassword(password: string): string | null {
+  if (!isValidPassword(password))
+    return `Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères.`;
+  return null;
+}
+
 export function validateCredentials(
   email: string,
   password: string,
 ): string | null {
   if (!isValidEmail(email)) return "Adresse email invalide.";
-  if (!isValidPassword(password))
-    return `Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères.`;
-  return null;
+  return validatePassword(password);
 }
